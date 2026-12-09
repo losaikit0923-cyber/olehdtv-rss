@@ -1,0 +1,27 @@
+name: Update Olehdtv RSS
+
+on:
+  schedule:
+    - cron: '0 */2 * * *' # 每 2 小時自動更新一次
+  workflow_dispatch:       # 允許你隨時手動撳掣即時更新
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install curl_cffi beautifulsoup4 feedgen
+      - name: Run RSS scraper
+        run: python update_rss.py
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
